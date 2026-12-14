@@ -66,6 +66,10 @@ document.addEventListener("DOMContentLoaded", () => {
         element.addEventListener("click", openSurchauffeeConsumption);
       }
 
+      if (action === "open-boiler-daily") {
+        element.addEventListener("click", openBoilerDaily);
+      }
+
       if (action === "open-anomalies") {
         element.addEventListener("click", openAnomalies);
       }
@@ -145,6 +149,7 @@ document.addEventListener("DOMContentLoaded", () => {
     else if (dest === "maintenance") openMaintenance();
     else if (dest === "water-consumption") openWaterConsumption();
     else if (dest === "surchauffee-consumption") openSurchauffeeConsumption();
+    else if (dest === "boiler-daily") openBoilerDaily();
     else if (dest === "anomalies") openAnomalies();
     else if (dest === "comments") openComments();
     else openChecklist(dest);
@@ -166,6 +171,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const maintenanceZone = document.getElementById("maintenance-zone");
     const waterConsumptionZone = document.getElementById("water-consumption-zone");
     const surchauffeeConsumptionZone = document.getElementById("surchauffee-consumption-zone");
+    const boilerDailyZone = document.getElementById("boiler-daily-zone");
     const anomaliesZone = document.getElementById("anomalies-zone");
     const commentsZone = document.getElementById("comments-zone");
 
@@ -176,6 +182,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (maintenanceZone) maintenanceZone.style.display = "none";
     if (waterConsumptionZone) waterConsumptionZone.style.display = "none";
     if (surchauffeeConsumptionZone) surchauffeeConsumptionZone.style.display = "none";
+    if (boilerDailyZone) boilerDailyZone.style.display = "none";
     if (anomaliesZone) anomaliesZone.style.display = "none";
     if (commentsZone) commentsZone.style.display = "none";
     return true;
@@ -278,6 +285,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (typeof loadAnomalies === "function") {
       loadAnomalies();
     }
+    window.scrollTo(0, 0);
+  }
+
+  function openBoilerDaily() {
+    if (!hideAllZones()) return;
+    rememberDashboardView("boiler-daily");
+    const zone = document.getElementById("boiler-daily-zone");
+    if (zone) zone.style.display = "block";
+    document.querySelectorAll(".menu-item").forEach((item) => item.classList.remove("active"));
+    const menuItem = document.querySelector("[data-action='open-boiler-daily']");
+    if (menuItem) menuItem.classList.add("active");
+    if (typeof window.loadBoilerDaily === "function") window.loadBoilerDaily(true);
     window.scrollTo(0, 0);
   }
 
@@ -533,6 +552,7 @@ document.addEventListener("DOMContentLoaded", () => {
   window.openMaintenance = openMaintenance;
   window.openAnomalies = openAnomalies;
   window.openComments = openComments;
+  window.openBoilerDaily = openBoilerDaily;
   window.saveAnomalie = saveAnomalie;
   window.loadAnomalies = loadAnomalies;
   window.setStatus = setStatus;
@@ -545,6 +565,7 @@ document.addEventListener("DOMContentLoaded", () => {
   else if (savedView === "maintenance") openMaintenance();
   else if (savedView === "water-consumption") openWaterConsumption();
   else if (savedView === "surchauffee-consumption") openSurchauffeeConsumption();
+  else if (savedView === "boiler-daily") openBoilerDaily();
   else if (savedView === "anomalies") openAnomalies();
   else if (savedView === "comments") openComments();
   else showDashboard();
