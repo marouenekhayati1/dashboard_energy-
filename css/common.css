@@ -1048,3 +1048,15 @@ tr:hover td {
         min-width: 700px;
     }
 }
+
+
+/* Bilan journalier des chaudières */
+.boiler-daily-table { min-width: 1180px; }
+.boiler-daily-table th, .boiler-daily-table td { text-align: center; vertical-align: middle; }
+.boiler-daily-table th:first-child, .boiler-daily-table td:first-child {
+    position: sticky; left: 0; z-index: 1; min-width: 110px; background: var(--card);
+}
+.boiler-daily-status { display: block; margin-top: 4px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+@media (max-width: 700px) {
+    #boiler-daily-zone .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
