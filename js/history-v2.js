@@ -108,7 +108,7 @@ async function loadHistoryV2() {
         return;
     }
 
-    const recordsWithGasConsumption = await attachVapeurGasConsumption(data || []);
+    const recordsWithGasConsumption = await attachGasConsumption(data || []);
     const flattenedRecords = flattenHistoryRows(recordsWithGasConsumption);
     historyV2Records = flattenedRecords;
     if (historyV2Records.length === 0) {
