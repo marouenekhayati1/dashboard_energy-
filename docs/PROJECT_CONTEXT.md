@@ -52,6 +52,9 @@ Conteneur principal de l'application. Il contient la navigation et les zones des
 ### Consommation d'eau
 `js/water-consumption.js` contient la logique de la vue de consommation d'eau et les libellés des compteurs. Son fonctionnement dépend de la structure des données de relevés enregistrées dans Supabase.
 
+### Bilan journalier des chaudières
+`js/boiler-daily.js` calcule, par journée d'exploitation, les consommations d'eau (somme des index osmosée et adoucie) et de gaz des chaudières eau surchauffée et vapeur. Le bilan utilise les différences entre index successifs et indique si le relevé du poste nuit est présent.
+
 ## Configuration et sécurité
 
 - `js/config.js` initialise le client Supabase partagé dans `window.db`.
