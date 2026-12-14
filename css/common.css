@@ -1051,6 +1051,7 @@ tr:hover td {
 
 
 /* Bilan journalier des chaudières */
+#boiler-daily-zone .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .boiler-daily-table { min-width: 1180px; }
 .boiler-daily-table th, .boiler-daily-table td { text-align: center; vertical-align: middle; }
 .boiler-daily-table th:first-child, .boiler-daily-table td:first-child {
