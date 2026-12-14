@@ -45,6 +45,10 @@ function showDashboard() {
     if (maintenanceZone) maintenanceZone.style.display = "none";
     const waterConsumptionZone = document.getElementById("water-consumption-zone");
     if (waterConsumptionZone) waterConsumptionZone.style.display = "none";
+    const surchauffeeConsumptionZone = document.getElementById("surchauffee-consumption-zone");
+    if (surchauffeeConsumptionZone) surchauffeeConsumptionZone.style.display = "none";
+    const boilerDailyZone = document.getElementById("boiler-daily-zone");
+    if (boilerDailyZone) boilerDailyZone.style.display = "none";
 
     zone.innerHTML = "";
 
@@ -301,6 +305,10 @@ async function openChecklist(id, record = null) {
     if (maintenanceZone) maintenanceZone.style.display = "none";
     const waterConsumptionZone = document.getElementById("water-consumption-zone");
     if (waterConsumptionZone) waterConsumptionZone.style.display = "none";
+    const surchauffeeConsumptionZone = document.getElementById("surchauffee-consumption-zone");
+    if (surchauffeeConsumptionZone) surchauffeeConsumptionZone.style.display = "none";
+    const boilerDailyZone = document.getElementById("boiler-daily-zone");
+    if (boilerDailyZone) boilerDailyZone.style.display = "none";
 
     // Construire TOUT le contenu, y compris le titre (écrase l'ancien)
     let html = '<div class="page-header"><h1>' + cfg.icon + " " + cfg.title + '</h1></div>';
