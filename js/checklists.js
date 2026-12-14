@@ -98,6 +98,14 @@ registerChecklist("surchauffee", {
         },
 
         {
+            title: "🔥 Compteur gaz (nuit)",
+            night: true,
+            fields: [
+                { id: "cpt_gaz", type: "number", label: "Compteur gaz (m³)" }
+            ]
+        },
+
+        {
             title: "🌡️ Circuits",
             fields: [
                 { id: "pression_R2", type: "number", label: "Pression R2 (bar)" },
