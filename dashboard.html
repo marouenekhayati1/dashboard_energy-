@@ -32,6 +32,7 @@
         <option value="maintenance">🛠️ Maintenance</option>
         <option value="water-consumption">💧 Consommation d'eau</option>
         <option value="surchauffee-consumption">🔥 Consommation eau surchauffée</option>
+        <option value="boiler-daily">♨️ Bilan journalier des chaudières</option>
         <option value="anomalies">⚠️ Anomalies</option>
         <option value="comments">💬 Commentaires</option>
     </select>
@@ -88,6 +89,10 @@
 
     <div class="menu-item" data-action="open-surchauffee-consumption">
         🔥 Consommation eau surchauffée
+    </div>
+
+    <div class="menu-item" data-action="open-boiler-daily">
+        ♨️ Bilan journalier des chaudières
     </div>
 
     <div class="menu-item" data-action="open-anomalies">
@@ -465,6 +470,31 @@
             </table>
         </div>
     </div>
+</div>
+
+<!-- ZONE BILAN JOURNALIER DES CHAUDIÈRES -->
+<div id="boiler-daily-zone" style="display:none">
+    <div class="page-header">
+        <h1>♨️ Bilan journalier des chaudières</h1>
+        <p id="boiler-daily-info">Le bilan est actualisé après les saisies du poste nuit.</p>
+    </div>
+    <div class="controls" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+        <div class="control-card"><label for="boiler-daily-from">Du</label><input id="boiler-daily-from" type="date"></div>
+        <div class="control-card"><label for="boiler-daily-to">Au</label><input id="boiler-daily-to" type="date"></div>
+        <div class="control-card" style="display:flex;align-items:end"><button class="btn btn-secondary" id="boiler-daily-refresh" type="button">↻ Actualiser</button></div>
+    </div>
+    <div class="card" style="overflow:hidden">
+        <div class="table-wrap">
+            <table class="boiler-daily-table">
+                <thead id="boiler-daily-head">
+                    <tr><th rowspan="2">Date</th><th colspan="4">🔥 Chaudière eau surchauffée</th><th colspan="4">♨️ Chaudière vapeur</th></tr>
+                    <tr><th>Chaudière(s) active(s)</th><th>Eau (m³)</th><th>Gaz (m³)</th><th>Ratio gaz/eau</th><th>Chaudière(s) active(s)</th><th>Eau (m³)</th><th>Gaz (m³)</th><th>Ratio gaz/eau</th></tr>
+                </thead>
+                <tbody id="boiler-daily-body"><tr><td colspan="9">Chargement des relevés...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+    <p class="range-info">L'eau correspond à la somme des consommations des compteurs osmosée et adoucie. Les consommations sont calculées par différence entre deux index successifs. Une ligne peut rester partielle tant que les relevés de nuit des deux chaudières ne sont pas enregistrés.</p>
 </div>
 
 <!-- ZONE COMMENTAIRES -->
