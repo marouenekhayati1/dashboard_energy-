@@ -32,6 +32,7 @@ Cette cartographie décrit les fichiers identifiés dans le dépôt. Elle vise �
 | `js/history-v2.js` | Deuxième implémentation de l'historique | Fonctions/libellés partagés et zone HTML dédiée |
 | `js/maintenance.js` | Tâches, équipements et interventions de maintenance | Zone maintenance, tables Supabase de maintenance |
 | `js/water-consumption.js` | Vue de consommation d'eau et libellés des compteurs | Zone de consommation, données de relevés |
+| `js/boiler-daily.js` | Bilan journalier des consommations des chaudières eau surchauffée et vapeur | Zone `boiler-daily-zone`, `measurements`, navigation du tableau de bord |
 | `js/comments.js` | Vue transversale des commentaires non vides | `measurements`, `maintenance_logs`, zone commentaires |
 | `js/pages/dashboard.js` | Initialisation de la session et navigation des vues | `dashboard.html` et les modules de vues |
 | `supabase/functions/update-measurement/index.ts` | Traitement serveur de modification d'un relevé | Variables d'environnement Supabase et base de données |
