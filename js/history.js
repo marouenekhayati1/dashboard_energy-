@@ -81,15 +81,15 @@ function flattenHistoryRows(data) {
 }
 
 
-/* Calcule la consommation de gaz à partir de chaque index nocturne enregistré.
-   La recherche porte sur tout l'historique vapeur pour gérer les nuits oubliées
-   et les filtres/limites d'affichage de l'historique. */
-async function attachVapeurGasConsumption(records) {
+/* Calcule la consommation de gaz séparément pour chaque chaudière,
+   à partir du dernier index disponible, même si des relevés de nuit manquent. */
+async function attachGasConsumption(records) {
     if (!Array.isArray(records) || !records.length) return records || [];
 
+    const utilityNames = ["vapeur", "surchauffee"];
     const { data, error } = await db.from("measurements")
-        .select("id, recorded_at, data")
-        .eq("utility_name", "vapeur")
+        .select("id, utility_name, recorded_at, data")
+        .in("utility_name", utilityNames)
         .order("recorded_at", { ascending: true });
 
     if (error) {
@@ -98,7 +98,7 @@ async function attachVapeurGasConsumption(records) {
     }
 
     const gasByRecordId = new Map();
-    let previousIndex = null;
+    const previousIndexByUtility = new Map();
 
     for (const row of data || []) {
         const rawIndex = row.data?.cpt_gaz;
@@ -107,16 +107,17 @@ async function attachVapeurGasConsumption(records) {
         const currentIndex = Number(rawIndex);
         if (!Number.isFinite(currentIndex)) continue;
 
-        const consumption = previousIndex === null
+        const previousIndex = previousIndexByUtility.get(row.utility_name);
+        const consumption = previousIndex === undefined
             ? null
             : currentIndex >= previousIndex ? currentIndex - previousIndex : null;
 
         gasByRecordId.set(row.id, consumption);
-        previousIndex = currentIndex;
+        previousIndexByUtility.set(row.utility_name, currentIndex);
     }
 
     return records.map((record) => {
-        if (record.utility_name !== "vapeur" || !gasByRecordId.has(record.id)) return record;
+        if (!utilityNames.includes(record.utility_name) || !gasByRecordId.has(record.id)) return record;
         return {
             ...record,
             data: {
@@ -315,7 +316,7 @@ async function loadHistory() {
         return;
     }
 
-    const recordsWithGasConsumption = await attachVapeurGasConsumption(data);
+    const recordsWithGasConsumption = await attachGasConsumption(data);
     historyRows = flattenHistoryRows(recordsWithGasConsumption);
     historyColumns = [];
     for (const r of historyRows) {
