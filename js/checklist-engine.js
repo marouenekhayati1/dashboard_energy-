@@ -97,6 +97,7 @@ function extractChecklistFormData() {
     for (const section of cfg.sections) {
         if (section.night && activeChecklist.poste !== "nuit") continue;
         for (const f of section.fields) {
+            if (f.night && activeChecklist.poste !== "nuit") continue;
             if (f.type === "checkbox-group") {
                 values[f.id] = Array.from(document.querySelectorAll('input[name="' + f.id + '"]:checked'))
                     .map((input) => input.value);
@@ -331,7 +332,8 @@ async function openChecklist(id, record = null) {
         html += '<div class="section-body"><div class="form-grid">';
 
         for (const field of section.fields) {
-            html += renderField(field);
+            if (field.night && poste !== "nuit") continue;
+            html += renderField(field, section);
         }
         html += '</div></div></div>';
     }
@@ -361,6 +363,7 @@ async function openChecklist(id, record = null) {
 
     for (const section of cfg.sections) {
         for (const field of section.fields) {
+            if (field.night && poste !== "nuit") continue;
             const value = activeChecklist.data[field.id];
             if (value === undefined) continue;
             if (field.type === "radio") {
@@ -459,6 +462,7 @@ function checklistMissingFields() {
     for (const section of cfg.sections) {
         if (section.night && activeChecklist.poste !== "nuit") continue;
         for (const field of section.fields) {
+            if (field.night && activeChecklist.poste !== "nuit") continue;
             if (!isChecklistFieldRequired(field, section)) continue;
             let hasValue = false;
             if (field.type === "radio") {
@@ -546,6 +550,7 @@ function attachChecklistValidation() {
     for (const section of cfg.sections) {
         if (section.night && activeChecklist.poste !== "nuit") continue;
         for (const field of section.fields) {
+            if (field.night && activeChecklist.poste !== "nuit") continue;
             const inputs = field.type === "radio" || field.type === "checkbox-group"
                 ? document.querySelectorAll('input[name="' + field.id + '"]')
                 : [document.getElementById(field.id)];
@@ -673,7 +678,7 @@ window.addEventListener("beforeunload", (event) => {
 
 /* ---------- RENDU D'UN CHAMP ---------- */
 
-function renderField(f) {
+function renderField(f, section = null) {
 
     let info = "";
     if (f.min !== undefined && f.max !== undefined) {
@@ -686,7 +691,7 @@ function renderField(f) {
         ? '<div id="status_' + f.id + '" class="status"></div>'
         : "";
     const readonly = f.id === "dosage_info" ? " readonly" : "";
-    const error = isChecklistFieldRequired(f)
+    const error = isChecklistFieldRequired(f, section)
         ? '<div class="field-error" id="error_' + f.id + '" hidden>Ce champ est obligatoire pour enregistrer.</div>'
         : "";
     const counterError = String(f.id).startsWith("cpt_")
@@ -699,7 +704,8 @@ function renderField(f) {
         const oninput = (f.min !== undefined && f.max !== undefined)
             ? ' oninput="checkRange(\'' + f.id + '\',' + f.min + ',' + f.max + ',\'status_' + f.id + '\')"'
             : "";
-        input = '<input type="number" step="any" id="' + f.id + '"' + oninput + readonly + '>';
+        const counterMin = String(f.id).startsWith("cpt_") ? ' min="0"' : "";
+        input = '<input type="number" step="any" id="' + f.id + '"' + counterMin + oninput + readonly + '>';
     }
     else if (f.type === "text") {
         input = '<input type="text" id="' + f.id + '"' + readonly + '>';
