@@ -52,9 +52,9 @@ registerChecklist("water", {
             title: "💡 Système UV",
             fields: [
                 { id: "uv1_lampes", type: "select", label: "Nombre de lampes actives UV1", options: ["0", "1", "2"] },
-                { id: "uv2", type: "number", label: "Pourcentage UV2 (%)", min: 95, max: 100 },
+                { id: "uv2", type: "number", label: "Pourcentage UV2 (%)", min: 0, max: 100 },
                 { id: "uv2_heures", type: "number", label: "Nombre d'heures UV2" },
-                { id: "uv3", type: "number", label: "Pourcentage UV3 (%)", min: 95, max: 100 },
+                { id: "uv3", type: "number", label: "Pourcentage UV3 (%)", min: 0, max: 100 },
                 { id: "uv3_heures", type: "number", label: "Nombre d'heures UV3" }
             ]
         },
@@ -222,10 +222,10 @@ registerChecklist("vide", {
         {
             title: "📊 % fonctionnement des pompes",
             fields: [
-                { id: "p1_pourcent", type: "number", label: "% fonctionnement Pompe 1" },
-                { id: "p2_pourcent", type: "number", label: "% fonctionnement Pompe 2" },
-                { id: "p3_pourcent", type: "number", label: "% fonctionnement Pompe 3" },
-                { id: "p4_pourcent", type: "number", label: "% fonctionnement Pompe 4" }
+                { id: "p1_pourcent", type: "number", label: "% fonctionnement Pompe 1", min: 0, max: 100 },
+                { id: "p2_pourcent", type: "number", label: "% fonctionnement Pompe 2", min: 0, max: 100 },
+                { id: "p3_pourcent", type: "number", label: "% fonctionnement Pompe 3", min: 0, max: 100 },
+                { id: "p4_pourcent", type: "number", label: "% fonctionnement Pompe 4", min: 0, max: 100 }
             ]
         },
 
@@ -244,7 +244,7 @@ registerChecklist("vide", {
             title: "🔍 Inspection fuites",
             fields: [
                 { id: "fuites", type: "radio", label: "Inspection fuites (Huile ou Air)", options: ["Pas de fuite", "Fuite détectée"] },
-                { id: "zone_fuite", type: "text", label: "Zone de la fuite (si détectée)" }
+                { id: "zone_fuite", type: "text", label: "Zone de la fuite (si détectée)", requiredWhen: { field: "fuites", value: "Fuite détectée" } }
             ]
         },
 
@@ -314,7 +314,7 @@ registerChecklist("compresseurs", {
             title: "🔍 Inspections",
             fields: [
                 { id: "niveau_huile", type: "radio", label: "Inspection niveau d'huile", options: ["OK", "NOK"] },
-                { id: "detail_huile", type: "text", label: "Détail si NOK (niveau bas)" },
+                { id: "detail_huile", type: "text", label: "Détail si NOK (niveau bas)", requiredWhen: { field: "niveau_huile", value: "NOK" } },
                 { id: "fuites", type: "radio", label: "Inspection fuites (Huile ou Air)", options: ["Pas de fuite", "Fuite détectée"] },
                 { id: "zone_fuite", type: "text", label: "Zone de la fuite (si détectée)" }
             ]
