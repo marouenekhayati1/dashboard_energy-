@@ -687,17 +687,23 @@ window.addEventListener("beforeunload", (event) => {
 function renderField(f, section = null) {
 
     let info = "";
-    if (f.min !== undefined && f.max !== undefined) {
-        info = '<div class="range-info">Min : ' + f.min + ' / Max : ' + f.max + (f.unit || "") + '</div>';
+    if (f.min !== undefined || f.max !== undefined) {
+        const limits = [
+            f.min !== undefined ? "Min : " + f.min : "",
+            f.max !== undefined ? "Max : " + f.max : ""
+        ].filter(Boolean).join(" / ");
+        info = '<div class="range-info">' + limits + (f.unit || "") + '</div>';
     } else if (f.hint) {
         info = '<div class="range-info">' + f.hint + '</div>';
     }
 
-    const statusDiv = (f.min !== undefined && f.max !== undefined)
-        ? '<div id="status_' + f.id + '" class="status"></div>'
+    const hasRange = f.min !== undefined || f.max !== undefined;
+    const statusDiv = hasRange
+        ? '<div id="status_' + f.id + '" class="status" aria-live="polite"></div>'
         : "";
     const readonly = f.id === "dosage_info" ? " readonly" : "";
-    const error = isChecklistFieldRequired(f, section)
+    const conditionallyRequired = Boolean(f.requiredWhen || (section?.activeField && f.id !== section.activeField));
+    const error = (isChecklistFieldRequired(f, section) || conditionallyRequired)
         ? '<div class="field-error" id="error_' + f.id + '" hidden>Ce champ est obligatoire pour enregistrer.</div>'
         : "";
     const counterError = String(f.id).startsWith("cpt_")
@@ -707,11 +713,13 @@ function renderField(f, section = null) {
     let input = "";
 
     if (f.type === "number") {
-        const oninput = (f.min !== undefined && f.max !== undefined)
-            ? ' oninput="checkRange(\'' + f.id + '\',' + f.min + ',' + f.max + ',\'status_' + f.id + '\')"'
+        const oninput = hasRange
+            ? ' oninput="checkRange(\'' + f.id + '\',' + (f.min !== undefined ? f.min : "null") + ',' + (f.max !== undefined ? f.max : "null") + ',\'status_' + f.id + '\')"'
             : "";
-        const counterMin = String(f.id).startsWith("cpt_") ? ' min="0"' : "";
-        input = '<input type="number" step="any" id="' + f.id + '"' + counterMin + oninput + readonly + '>';
+        const counterMin = String(f.id).startsWith("cpt_") && f.min === undefined ? ' min="0"' : "";
+        const minAttr = f.min !== undefined ? ' min="' + f.min + '"' : "";
+        const maxAttr = f.max !== undefined ? ' max="' + f.max + '"' : "";
+        input = '<input type="number" step="any" id="' + f.id + '"' + counterMin + minAttr + maxAttr + oninput + readonly + '>';
     }
     else if (f.type === "text") {
         input = '<input type="text" id="' + f.id + '"' + readonly + '>';
@@ -762,21 +770,56 @@ function renderField(f, section = null) {
 /* ---------- CONTRÔLE MIN / MAX ---------- */
 
 function checkRange(id, min, max, statusId) {
-    const value = parseFloat(document.getElementById(id).value);
+    const input = document.getElementById(id);
     const status = document.getElementById(statusId);
+    if (!input || !status) return true;
 
-    if (isNaN(value)) {
-        status.innerHTML = "";
-        return;
+    const raw = input.value.trim();
+    if (!raw) {
+        status.textContent = "";
+        status.className = "status";
+        input.removeAttribute("aria-invalid");
+        return true;
     }
 
-    if (value >= min && value <= max) {
-        status.innerHTML = "🟢 Conforme";
-        status.className = "status ok";
-    } else {
-        status.innerHTML = "🔴 Hors limite";
-        status.className = "status error";
+    const value = Number(raw);
+    const valid = Number.isFinite(value)
+        && (min === null || value >= min)
+        && (max === null || value <= max);
+
+    status.textContent = valid ? "🟢 Conforme" : "🔴 Hors limite";
+    status.className = valid ? "status ok" : "status error";
+    if (valid) input.removeAttribute("aria-invalid");
+    else input.setAttribute("aria-invalid", "true");
+    return valid;
+}
+
+function checklistRangeViolations() {
+    if (!activeChecklist) return [];
+    const cfg = CHECKLISTS[activeChecklist.id];
+    const invalid = [];
+
+    for (const section of cfg.sections) {
+        if (section.night && activeChecklist.poste !== "nuit") continue;
+        if (section.activeField && getChecklistRadioValue(section.activeField) === "Inactive") continue;
+
+        for (const field of section.fields) {
+            if (field.night && activeChecklist.poste !== "nuit") continue;
+            if (field.type !== "number" || (field.min === undefined && field.max === undefined)) continue;
+
+            const input = document.getElementById(field.id);
+            const raw = input?.value.trim();
+            if (!raw) continue;
+
+            const value = Number(raw);
+            if (!Number.isFinite(value)
+                || (field.min !== undefined && value < field.min)
+                || (field.max !== undefined && value > field.max)) {
+                invalid.push({ field, value });
+            }
+        }
     }
+    return invalid;
 }
 
 async function getPreviousCounterValue(utilityName, fieldId, currentRecordId = null) {
@@ -865,6 +908,18 @@ async function saveChecklist(id) {
     const missing = checklistMissingFields();
     if (missing.length) {
         canLeaveChecklist();
+        return;
+    }
+
+    const rangeErrors = checklistRangeViolations();
+    if (rangeErrors.length) {
+        const first = rangeErrors[0];
+        alert("Enregistrement impossible : certaines valeurs sont hors limites.\n\n"
+            + rangeErrors.slice(0, 8).map(item => item.field.label + " : " + item.value).join("\n")
+            + (rangeErrors.length > 8 ? "\n… et " + (rangeErrors.length - 8) + " autre(s)." : ""));
+        const firstInput = document.getElementById(first.field.id);
+        firstInput?.scrollIntoView({ behavior: "smooth", block: "center" });
+        firstInput?.focus();
         return;
     }
 
