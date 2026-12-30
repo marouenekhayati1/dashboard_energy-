@@ -447,6 +447,12 @@ function getChecklistRadioValue(fieldId) {
 
 function isChecklistFieldRequired(field, section = null) {
     if (field.required === false || field.id === "commentaire" || field.id === "dosage_info") return false;
+
+    if (field.requiredWhen) {
+        const condition = field.requiredWhen;
+        if (getChecklistRadioValue(condition.field) !== condition.value) return false;
+    }
+
     if (section?.activeField && field.id !== section.activeField) {
         const state = getChecklistRadioValue(section.activeField);
         if (state === "Inactive") return false;
